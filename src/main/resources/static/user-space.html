@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人空间</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* 头像 */
+        .avatar-area {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: white;
+            overflow: hidden;
+            border: 3px solid white;
+            cursor: pointer;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #avatarInput {
+            display: none;
+        }
+
+        /* 表单 */
+        .form-item {
+            margin-bottom: 20px;
+        }
+
+        .form-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .form-item input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 30px;
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-bottom: 30px;
+        }
+
+        /* 历史健康记录 */
+        .history-box {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .history-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .history-time {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+        }
+
+        .history-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .history-data-item {
+            display: flex;
+            flex-direction: column;
+            font-size: 14px;
+        }
+
+        .history-data-label {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 4px;
+        }
+
+        .history-data-value {
+            font-weight: bold;
+        }
+
+        /* 好友弹窗按钮 */
+        .friend-open-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        /* 好友弹窗 */
+        .friend-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .friend-window {
+            width: 90%;
+            max-width: 700px;
+            height: 80vh;
+            background: #1e1e2f;
+            border-radius: 20px;
+            display: flex;
+            overflow: hidden;
+            color: white;
+        }
+
+        .friend-left {
+            width: 180px;
+            background: #2d2d44;
+            padding: 20px;
+        }
+
+        .friend-left button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .friend-left button.active {
+            background: #667eea;
+        }
+
+        .friend-right {
+            flex: 1;
+            padding: 30px;
+            position: relative;
+        }
+
+        .friend-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 22px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .friend-search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .friend-search input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+        }
+
+        .friend-search button {
+            padding: 0 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .friend-list {
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .friend-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            gap: 15px;
+        }
+
+        .friend-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            overflow: hidden;
+        }
+
+        .friend-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .friend-info {
+            flex: 1;
+        }
+
+        .friend-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .friend-item button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .added-btn {
+            background: #4CAF50;
+            color: white;
+            cursor: not-allowed;
+        }
+
+        .del-btn {
+            background: #ff5e5e;
+            color: white;
+        }
+
+        .tab {
+            display: none;
+        }
+
+        .tab.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <button class="back-btn" onclick="location.href='health.html'">← 返回</button>
+    <div class="title">个人资料设置</div>
+
+    <div class="avatar-area">
+        <label for="avatarInput">
+            <div class="avatar">
+                <img id="avatarImg" src="">
+            </div>
+        </label>
+        <input type="file" id="avatarInput" accept="image/*">
+    </div>
+
+    <div class="form-item">
+        <label>用户名</label>
+        <input type="text" id="username" placeholder="请输入用户名">
+    </div>
+
+    <button class="save-btn" onclick="saveProfile()">保存信息</button>
+
+    <!-- 好友系统按钮 -->
+    <button class="friend-open-btn" onclick="openFriendWindow()">打开好友系统</button>
+
+    <!-- 历史健康记录 -->
+    <div class="history-box">
+        <div class="history-title">📊 历史健康检测记录</div>
+        <div class="history-list" id="historyList">
+            <div style="text-align: center; padding: 20px; color: rgba(255,255,255,0.7);">暂无历史记录</div>
+        </div>
+    </div>
+</div>
+
+<!-- 好友弹窗 -->
+<div class="friend-modal" id="friendModal">
+    <div class="friend-window">
+        <div class="friend-left">
+            <button class="tab-btn active" onclick="switchTab('list')">我的好友</button>
+            <button class="tab-btn" onclick="switchTab('search')">搜索添加</button>
+        </div>
+        <div class="friend-right">
+            <span class="friend-close" onclick="closeFriendWindow()">×</span>
+
+            <!-- 好友列表 -->
+            <div class="tab active" id="listTab">
+                <h3>我的好友</h3>
+                <div class="friend-list" id="friendList"></div>
+            </div>
+
+            <!-- 搜索好友 -->
+            <div class="tab" id="searchTab">
+                <h3>搜索添加好友</h3>
+                <div class="friend-search">
+                    <input id="searchInput" placeholder="输入用户名">
+                    <button onclick="searchUser()">搜索</button>
+                </div>
+                <div id="searchResult"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const userId = localStorage.getItem('userId');
+    if (!userId) location.href = 'login.html';
+
+    window.onload = function () {
+        loadProfile();
+        loadFriendList();
+        loadHealthHistory(); // 加载健康历史记录
+    };
+
+    // 加载用户资料
+    async function loadProfile() {
+        const res = await fetch('/api/user/info?userId=' + userId);
+        const data = await res.json();
+        if (data.success) {
+            document.getElementById('username').value = data.username;
+            document.getElementById('avatarImg').src = data.avatar || 'https://picsum.photos/200';
+        }
+    }
+
+    // 头像预览
+    document.getElementById('avatarInput').onchange = function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => document.getElementById('avatarImg').src = ev.target.result;
+        reader.readAsDataURL(file);
+    };
+
+    // 保存资料
+    async function saveProfile() {
+        const username = document.getElementById('username').value.trim();
+        if (!username) return alert('请输入用户名');
+
+        const avatarInput = document.getElementById('avatarInput');
+        let avatarBase64 = '';
+
+        if (avatarInput.files.length > 0) {
+            const file = avatarInput.files[0];
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            await new Promise(resolve => {
+                reader.onloadend = () => {
+                    avatarBase64 = reader.result;
+                    resolve();
+                };
+            });
+        }
+
+        const res = await fetch('/api/user/updateProfile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, username, avatar: avatarBase64 })
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            localStorage.setItem('username', username);
+            localStorage.setItem('avatar', avatarBase64);
+            alert('保存成功！下次登录依然生效！');
+        } else {
+            alert('保存成功');
+        }
+    }
+
+    // 加载健康历史记录
+    async function loadHealthHistory() {
+        const res = await fetch('/api/health/history?userId=' + userId);
+        const data = await res.json();
+        const historyList = document.getElementById('historyList');
+
+        if (!data.success || !data.list || data.list.length === 0) {
+            historyList.innerHTML = '<div style="text-align: center; padding: 20px; color: rgba(255,255,255,0.7);">暂无历史记录</div>';
+            return;
+        }
+
+        let html = '';
+        data.list.forEach(record => {
+            // 格式化时间
+            const recordTime = new Date(record.recordTime).toLocaleString();
+            html += `
+            <div class="history-item">
+                <div class="history-time">${recordTime}</div>
+                <div class="history-data">
+                    <div class="history-data-item">
+                        <span class="history-data-label">体温</span>
+                        <span class="history-data-value">${record.temperature} ℃</span>
+                    </div>
+                    <div class="history-data-item">
+                        <span class="history-data-label">心率</span>
+                        <span class="history-data-value">${record.heartRate} 次/分钟</span>
+                    </div>
+                    <div class="history-data-item">
+                        <span class="history-data-label">血压</span>
+                        <span class="history-data-value">${record.bloodPressureHigh}/${record.bloodPressureLow} mmHg</span>
+                    </div>
+                    <div class="history-data-item">
+                        <span class="history-data-label">体重</span>
+                        <span class="history-data-value">${record.weight} kg</span>
+                    </div>
+                    <div class="history-data-item">
+                        <span class="history-data-label">皮肤状态</span>
+                        <span class="history-data-value">${record.skinStatus}</span>
+                    </div>
+                    <div class="history-data-item">
+                        <span class="history-data-label">睡眠质量</span>
+                        <span class="history-data-value">${record.sleepQuality}</span>
+                    </div>
+                </div>
+            </div>`;
+        });
+        historyList.innerHTML = html;
+    }
+
+    // 好友窗口
+    function openFriendWindow() {
+        document.getElementById('friendModal').style.display = 'flex';
+        loadFriendList();
+    }
+
+    function closeFriendWindow() {
+        document.getElementById('friendModal').style.display = 'none';
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tab + 'Tab').classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // 加载好友列表
+    async function loadFriendList() {
+        const res = await fetch('/api/friend/list?userId=' + userId);
+        const data = await res.json();
+        const list = document.getElementById('friendList');
+
+        if (!data.list || data.list.length === 0) {
+            list.innerHTML = '<div style="text-align:center;padding:10px">暂无好友</div>';
+            return;
+        }
+
+        let html = '';
+        data.list.forEach(friend => {
+            html += `
+            <div class="friend-item">
+                <div class="friend-avatar">
+                    <img src="${friend.avatar || 'https://picsum.photos/200'}" alt="avatar">
+                </div>
+                <div class="friend-info">
+                    <span>${friend.name}</span>
+                </div>
+                <div class="friend-actions">
+                    <button class="del-btn" onclick="deleteFriend('${friend.name}')">删除</button>
+                </div>
+            </div>`;
+        });
+        list.innerHTML = html;
+    }
+
+    // 搜索用户
+    async function searchUser() {
+        const name = document.getElementById('searchInput').value.trim();
+        if (!name) return alert('请输入用户名');
+
+        const res = await fetch('/api/user/search?userId=' + userId + '&name=' + encodeURIComponent(name));
+        const data = await res.json();
+        const resultDiv = document.getElementById('searchResult');
+
+        if (!data.success) {
+            resultDiv.innerHTML = `<div style="text-align:center;padding:10px">${data.msg}</div>`;
+            return;
+        }
+
+        const user = data.user;
+        let actionBtn = '';
+        if (user.isFriend) {
+            actionBtn = '<button class="added-btn" disabled>已添加</button>';
+        } else {
+            actionBtn = `<button class="add-btn" onclick="addFriend('${user.name}')">添加好友</button>`;
+        }
+
+        resultDiv.innerHTML = `
+        <div class="friend-item">
+            <div class="friend-avatar">
+                <img src="${user.avatar || 'https://picsum.photos/200'}" alt="avatar">
+            </div>
+            <div class="friend-info">
+                <span>${user.name}</span>
+            </div>
+            <div class="friend-actions">
+                ${actionBtn}
+            </div>
+        </div>`;
+    }
+
+    // 添加好友
+    async function addFriend(name) {
+        const res = await fetch('/api/friend/add?userId=' + userId + '&name=' + encodeURIComponent(name));
+        const data = await res.json();
+        if (data.success) {
+            alert('添加成功');
+            loadFriendList();
+            // 更新搜索结果按钮状态
+            document.querySelector('.add-btn')?.replaceWith('<button class="added-btn" disabled>已添加</button>');
+        } else {
+            alert(data.msg);
+        }
+    }
+
+    // 删除好友
+    async function deleteFriend(name) {
+        if (!confirm('确定删除 ' + name + ' 吗？')) return;
+        const res = await fetch('/api/friend/del?userId=' + userId + '&name=' + encodeURIComponent(name));
+        const data = await res.json();
+        if (data.success) {
+            loadFriendList();
+            alert('删除成功');
+        } else {
+            alert(data.msg);
+        }
+    }
+</script>
+</body>
+</html>

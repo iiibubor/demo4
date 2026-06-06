@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>怼怼机器人 - 专业吐槽</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            background: #1a1a2e;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* 背景装饰粒子 */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .particle {
+            position: absolute;
+            background: #ff6b6b;
+            border-radius: 50%;
+            opacity: 0.15;
+            animation: floatUp 8s infinite ease-in;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        .chat-container {
+            position: relative;
+            z-index: 1;
+            width: 90%;
+            max-width: 700px;
+            height: 85vh;
+            max-height: 800px;
+            background: rgba(26, 26, 46, 0.95);
+            border: 1px solid #ff6b6b33;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(255, 107, 107, 0.1), 0 0 120px rgba(255, 107, 107, 0.05);
+            overflow: hidden;
+        }
+
+        /* 顶部栏 */
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            padding: 18px 24px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .header h1 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        .header .subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .header .emoji {
+            font-size: 28px;
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* 消息区域 */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+        }
+        .messages::-webkit-scrollbar {
+            width: 5px;
+        }
+        .messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .messages::-webkit-scrollbar-thumb {
+            background: #ff6b6b44;
+            border-radius: 10px;
+        }
+
+        /* 消息气泡 */
+        .msg-row {
+            display: flex;
+            align-items: flex-start;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .msg-row.user {
+            justify-content: flex-end;
+        }
+        .msg-row.ai {
+            justify-content: flex-start;
+        }
+
+        .msg-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .msg-row.ai .msg-avatar {
+            background: #2d3436;
+            margin-right: 10px;
+        }
+        .msg-row.user .msg-avatar {
+            background: #ff6b6b33;
+            margin-left: 10px;
+            order: 2;
+        }
+
+        .msg-bubble {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 15px;
+            word-break: break-word;
+            position: relative;
+        }
+        .msg-row.ai .msg-bubble {
+            background: #2d3436;
+            color: #dfe6e9;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .msg-row.user .msg-bubble {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 10px rgba(255,107,107,0.3);
+        }
+
+        .msg-name {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-bottom: 4px;
+        }
+        .msg-row.user .msg-name {
+            text-align: right;
+            order: -1;
+        }
+
+        /* 打字指示器 */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 18px;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-8px); opacity: 1; }
+        }
+
+        /* 输入区域 */
+        .input-area {
+            padding: 16px 20px;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid #ff6b6b22;
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .input-area input {
+            flex: 1;
+            background: #2d3436;
+            border: 1px solid #ffffff11;
+            border-radius: 25px;
+            padding: 12px 20px;
+            color: #dfe6e9;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .input-area input:focus {
+            border-color: #ff6b6b88;
+        }
+        .input-area input::placeholder {
+            color: #636e72;
+        }
+        .input-area button {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border: none;
+            color: #fff;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            flex-shrink: 0;
+        }
+        .input-area button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 4px 20px rgba(255,107,107,0.4);
+        }
+        .input-area button:active {
+            transform: scale(0.95);
+        }
+        .input-area button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 提示文字 */
+        .hint {
+            text-align: center;
+            padding: 6px;
+            font-size: 11px;
+            color: #636e72;
+            flex-shrink: 0;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .chat-container {
+                width: 100%;
+                height: 100vh;
+                max-height: none;
+                border-radius: 0;
+            }
+            .msg-bubble {
+                max-width: 85%;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景装饰 -->
+    <div class="bg-particles" id="particles"></div>
+
+    <!-- 聊天容器 -->
+    <div class="chat-container">
+        <!-- 顶部 -->
+        <div class="header">
+            <span class="emoji">🤡</span>
+            <h1>怼怼机器人</h1>
+            <p class="subtitle">专业吐槽 · 童叟无欺 · 怼到你怀疑人生</p>
+        </div>
+
+        <!-- 消息列表 -->
+        <div class="messages" id="messages">
+            <!-- 开场白 -->
+            <div class="msg-row ai" id="welcome-msg">
+                <div class="msg-avatar">🤡</div>
+                <div>
+                    <div class="msg-name">怼怼</div>
+                    <div class="msg-bubble">嘿！终于有人来找怼了？我是怼怼，专业吐槽二十年。说吧，你想让我怼你什么？<br>（友情提示：下手轻了是我心软，下手重了是你活该 😏）</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 输入区 -->
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="说点什么，让怼怼来怼你..."
+                   maxlength="500" autocomplete="off" />
+            <button id="sendBtn" title="发送 (Enter)">➤</button>
+        </div>
+        <div class="hint">按 Enter 发送 · Shift+Enter 换行 · 别怂，尽管来</div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ 状态 ============
+            const API_URL = '/api/roast/chat';
+            let sessionId = sessionStorage.getItem('roast_sessionId') || '';
+            let isWaiting = false;
+
+            // ============ DOM ============
+            const messagesEl = document.getElementById('messages');
+            const userInput = document.getElementById('userInput');
+            const sendBtn = document.getElementById('sendBtn');
+
+            // ============ 背景粒子 ============
+            const particlesEl = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 6 + 3;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 10 + 6) + 's';
+                p.style.animationDelay = (Math.random() * 8) + 's';
+                particlesEl.appendChild(p);
+            }
+
+            // ============ 滚动到底 ============
+            function scrollToBottom() {
+                setTimeout(() => {
+                    messagesEl.scrollTop = messagesEl.scrollHeight;
+                }, 50);
+            }
+
+            // ============ 添加消息 ============
+            function addMessage(role, text, name) {
+                // 清除开场白
+                const welcome = document.getElementById('welcome-msg');
+                if (welcome) welcome.remove();
+
+                const row = document.createElement('div');
+                row.className = 'msg-row ' + role;
+
+                const avatar = document.createElement('div');
+                avatar.className = 'msg-avatar';
+                avatar.textContent = role === 'ai' ? '🤡' : '😎';
+
+                const wrapper = document.createElement('div');
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'msg-name';
+                nameDiv.textContent = name || (role === 'ai' ? '怼怼' : '你');
+
+                const bubble = document.createElement('div');
+                bubble.className = 'msg-bubble';
+                bubble.innerHTML = text.replace(/\n/g, '<br>');
+
+                if (role === 'user') {
+                    wrapper.appendChild(nameDiv);
+                    wrapper.appendChild(bubble);
+                    row.appendChild(wrapper);
+                    row.appendChild(avatar);
+                } else {
+                    row.appendChild(avatar);
+                    wrapper.appendChild(nameDiv);
+                    wrapper.appendChild(bubble);
+                    row.appendChild(wrapper);
+                }
+
+                messagesEl.appendChild(row);
+                scrollToBottom();
+            }
+
+            // ============ 打字指示器 ============
+            function showTyping() {
+                const row = document.createElement('div');
+                row.className = 'msg-row ai';
+                row.id = 'typing-row';
+                const avatar = document.createElement('div');
+                avatar.className = 'msg-avatar';
+                avatar.textContent = '🤡';
+                const indicator = document.createElement('div');
+                indicator.className = 'msg-bubble typing-indicator';
+                indicator.innerHTML = '<span></span><span></span><span></span>';
+                row.appendChild(avatar);
+                row.appendChild(indicator);
+                messagesEl.appendChild(row);
+                scrollToBottom();
+            }
+
+            function hideTyping() {
+                const row = document.getElementById('typing-row');
+                if (row) row.remove();
+            }
+
+            // ============ 发送消息 ============
+            async function sendMessage() {
+                const message = userInput.value.trim();
+                if (!message || isWaiting) return;
+
+                // UI状态
+                isWaiting = true;
+                sendBtn.disabled = true;
+                userInput.value = '';
+
+                // 显示用户消息
+                addMessage('user', message, '你');
+                showTyping();
+
+                try {
+                    const resp = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            sessionId: sessionId,
+                            message: message
+                        })
+                    });
+
+                    const data = await resp.json();
+                    hideTyping();
+
+                    if (data.success) {
+                        sessionId = data.sessionId;
+                        sessionStorage.setItem('roast_sessionId', sessionId);
+                        addMessage('ai', data.reply, data.userName || '怼怼');
+                    } else {
+                        addMessage('ai', '😤 ' + (data.msg || '怼怼卡壳了，等我缓口气...'), '怼怼');
+                    }
+                } catch (err) {
+                    hideTyping();
+                    addMessage('ai', '😵 网络出了问题，怼怼连接不上了...<br>（是不是你把网线怼断了？）', '怼怼');
+                }
+
+                isWaiting = false;
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+
+            // ============ 事件绑定 ============
+            sendBtn.addEventListener('click', sendMessage);
+
+            userInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // 自动聚焦
+            userInput.focus();
+
+            // 如果有之前的会话，加载时发一条空消息让AI打招呼
+            // 如果没有会话，页面已经有静态开场白了
+            scrollToBottom();
+        })();
+    </script>
+</body>
+</html>
